@@ -6,10 +6,10 @@ This project follows a loose interpretation of [Semantic Versioning](https://sem
 
 ---
 
-## [1.1.0] - 2026-11-27
+## [1.1.1] - 2026-11-27
 
 - Use SingleLensFitter for PSPL, FSPL, parallax and masked host fits.
-- Requires Python 3.10 or newer and SingleLensFitter 0.1.1 or newer.
+- Requires Python 3.10 or newer and SingleLensFitter 0.1.3 or newer.
 
 ## [1.0.4] - 2026-11-06
 

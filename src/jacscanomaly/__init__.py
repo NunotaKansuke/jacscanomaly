@@ -182,4 +182,4 @@ __all__ = [
     "run_parallax_exact_probe",
 ]
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
