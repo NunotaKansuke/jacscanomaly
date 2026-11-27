@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from types import SimpleNamespace
 
-pytest.importorskip("jacscanomaly._parallax_cpp")
+pytest.importorskip("singlelensfitter._parallax_cpp")
 
 from jacscanomaly import (
     Ephemeris,
@@ -337,7 +337,7 @@ def test_analytic_jacobian_matches_finite_difference(finite_source, scale):
 def test_single_lens_analytic_jacobian_matches_finite_difference(kind):
     from scipy.optimize._numdiff import approx_derivative
 
-    from jacscanomaly import fitters
+    from singlelensfitter import fitters
 
     rng = np.random.default_rng(3)
     time = np.linspace(-40.0, 40.0, 300)

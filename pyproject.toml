@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel", "numpy", "VBMicrolensing>=5.5"]
+requires = ["setuptools>=69", "wheel", "numpy"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,10 +7,11 @@ name = "jacscanomaly"
 version = "1.0.4"
 description = "JAX-based scan anomaly detection for time-series residuals"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 authors = [{ name = "Kansuke Nunota" }]
 dependencies = [
+  "SingleLensFitter>=0.1.1",
   "numpy",
   "jax",
   "scipy",

@@ -2824,7 +2824,7 @@ def _compiled_fspl_magnification(
     magnification_reltol: float = 1.0e-4,
 ) -> np.ndarray:
     """Evaluate FSPL templates through the same compiled ``ESPLMag2`` path as fitting."""
-    from . import _vbm_cpp
+    from singlelensfitter import _vbm_cpp
     from .parallax_backend import default_espl_table_path
 
     if _vbm_cpp is None or not hasattr(_vbm_cpp, "fspl_magnification"):

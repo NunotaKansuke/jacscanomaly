@@ -535,7 +535,7 @@ def test_compact_block_helper_does_not_remove_broad_residual():
 
 
 def test_fspl_template_initial_guesses_rank_direct_compiled_chi2_seed():
-    pytest.importorskip("jacscanomaly._vbm_cpp")
+    pytest.importorskip("singlelensfitter._vbm_cpp")
     from jacscanomaly.effect_detection import _compiled_fspl_magnification
 
     time = np.linspace(-20.0, 20.0, 161)
@@ -565,7 +565,7 @@ def test_fspl_template_initial_guesses_rank_direct_compiled_chi2_seed():
 
 
 def test_fspl_grid_chi2_can_move_pspl_center_parameters():
-    pytest.importorskip("jacscanomaly._vbm_cpp")
+    pytest.importorskip("singlelensfitter._vbm_cpp")
     from jacscanomaly.fitters import FSPLFitter
 
     time = np.linspace(-20.0, 20.0, 161)
@@ -594,7 +594,7 @@ def test_fspl_grid_chi2_can_move_pspl_center_parameters():
 
 
 def test_fspl_template_initial_guesses_default_to_duration_grid(monkeypatch):
-    native = pytest.importorskip("jacscanomaly._vbm_cpp")
+    native = pytest.importorskip("singlelensfitter._vbm_cpp")
     if not hasattr(native, "score_fspl_seeds"):
         pytest.skip("The batch FSPL scorer is not available.")
     captured = {}
@@ -604,7 +604,7 @@ def test_fspl_template_initial_guesses_default_to_duration_grid(monkeypatch):
         return np.arange(captured["seeds"].shape[0], dtype=float)
 
     monkeypatch.setattr(
-        "jacscanomaly.fspl_initialization._vbm_cpp.score_fspl_seeds",
+        "singlelensfitter.fspl_initialization._vbm_cpp.score_fspl_seeds",
         fake_score,
     )
     time = np.linspace(9.0, 11.0, 21)
@@ -639,7 +639,7 @@ def test_fspl_template_initial_guesses_default_to_duration_grid(monkeypatch):
 
 
 def test_fspl_template_initial_guesses_uses_direct_observed_fwhm(monkeypatch):
-    native = pytest.importorskip("jacscanomaly._vbm_cpp")
+    native = pytest.importorskip("singlelensfitter._vbm_cpp")
     if not hasattr(native, "score_fspl_seeds"):
         pytest.skip("The batch FSPL scorer is not available.")
     captured = {}
@@ -665,11 +665,11 @@ def test_fspl_template_initial_guesses_uses_direct_observed_fwhm(monkeypatch):
         return np.arange(captured["seeds"].shape[0], dtype=float)
 
     monkeypatch.setattr(
-        "jacscanomaly.fspl_initialization.measure_observed_magnification_fwhm",
+        "singlelensfitter.fspl_initialization.measure_observed_magnification_fwhm",
         fake_fwhm,
     )
     monkeypatch.setattr(
-        "jacscanomaly.fspl_initialization._vbm_cpp.score_fspl_seeds",
+        "singlelensfitter.fspl_initialization._vbm_cpp.score_fspl_seeds",
         fake_score,
     )
     time = np.linspace(9.0, 11.0, 21)
@@ -698,7 +698,7 @@ def test_fspl_template_initial_guesses_uses_direct_observed_fwhm(monkeypatch):
 def test_fspl_template_initial_guesses_ignores_pspl_te_in_observed_search(
     monkeypatch,
 ):
-    native = pytest.importorskip("jacscanomaly._vbm_cpp")
+    native = pytest.importorskip("singlelensfitter._vbm_cpp")
     if not hasattr(native, "score_fspl_seeds"):
         pytest.skip("The batch FSPL scorer is not available.")
     captured = []
@@ -714,22 +714,22 @@ def test_fspl_template_initial_guesses_ignores_pspl_te_in_observed_search(
         return np.arange(np.asarray(seeds).shape[0], dtype=float)
 
     monkeypatch.setattr(
-        "jacscanomaly.fspl_initialization.measure_observed_magnification_fwhm",
+        "singlelensfitter.fspl_initialization.measure_observed_magnification_fwhm",
         fake_fwhm,
     )
     monkeypatch.setattr(
-        "jacscanomaly.fspl_initialization.measure_observed_magnification_scale",
+        "singlelensfitter.fspl_initialization.measure_observed_magnification_scale",
         lambda *args, **kwargs: ObservedSignalScale.invalid(
             source="observed_magnification_scale_fallback",
             reason="forced_test_failure",
         ),
     )
     monkeypatch.setattr(
-        "jacscanomaly.fspl_initialization._vbm_cpp.score_fspl_seeds",
+        "singlelensfitter.fspl_initialization._vbm_cpp.score_fspl_seeds",
         fake_score,
     )
     monkeypatch.setattr(
-        "jacscanomaly.fspl_initialization._legacy_fspl_template_initial_guesses",
+        "singlelensfitter.fspl_initialization._legacy_fspl_template_initial_guesses",
         lambda *args, **kwargs: pytest.fail(
             "canonical FSPL initialization must not fall back to the PSPL grid"
         ),
@@ -763,20 +763,20 @@ def test_fspl_template_initial_guesses_ignores_pspl_te_in_observed_search(
 
 
 def test_fspl_template_initial_guesses_has_data_only_sparse_fallback(monkeypatch):
-    native = pytest.importorskip("jacscanomaly._vbm_cpp")
+    native = pytest.importorskip("singlelensfitter._vbm_cpp")
     if not hasattr(native, "score_fspl_seeds"):
         pytest.skip("The batch FSPL scorer is not available.")
     captured = {}
 
     monkeypatch.setattr(
-        "jacscanomaly.fspl_initialization.measure_observed_magnification_fwhm",
+        "singlelensfitter.fspl_initialization.measure_observed_magnification_fwhm",
         lambda *args, **kwargs: ObservedSignalScale.invalid(
             source="observed_magnification_fwhm",
             reason="peak_snr_below_threshold",
         ),
     )
     monkeypatch.setattr(
-        "jacscanomaly.fspl_initialization.measure_observed_magnification_scale",
+        "singlelensfitter.fspl_initialization.measure_observed_magnification_scale",
         lambda *args, **kwargs: ObservedSignalScale.invalid(
             source="observed_magnification_scale_fallback",
             reason="unresolved",
@@ -788,7 +788,7 @@ def test_fspl_template_initial_guesses_has_data_only_sparse_fallback(monkeypatch
         return np.zeros(captured["seeds"].shape[0], dtype=float)
 
     monkeypatch.setattr(
-        "jacscanomaly.fspl_initialization._vbm_cpp.score_fspl_seeds",
+        "singlelensfitter.fspl_initialization._vbm_cpp.score_fspl_seeds",
         fake_score,
     )
     time = np.linspace(9.0, 11.0, 21)
@@ -821,7 +821,7 @@ def test_fspl_fitter_calls_duration_initializer_when_p0_is_missing(monkeypatch):
     ferr = np.full_like(time, 0.01)
 
     monkeypatch.setattr(
-        "jacscanomaly.fspl_initialization.fspl_template_initial_guesses",
+        "singlelensfitter.fspl_initialization.fspl_template_initial_guesses",
         lambda *args, **kwargs: (seed.copy(),),
     )
     fit = fitter.fit(time, flux, ferr)

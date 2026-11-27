@@ -70,3 +70,26 @@ def test_host_peak_freed_by_the_mask_is_rejected():
     # a sampled peak with the anomaly masked on it
     on = PSPLFitter().evaluate_fixed(time, flux, ferr, [-20.0, 20.0, 0.3])
     assert _peak_unmasked(on, (time > -21.0) & (time < -19.0))
+
+
+def test_optional_prepared_engine_is_reused_for_warm_refits():
+    time, flux, ferr = _event(spike=True)
+    fitter = PSPLFitter()
+    fit0 = fitter.evaluate_fixed(time, flux, ferr, [1.0, 0.02, 0.05])
+    baseline = relock_host(fitter, fit0)
+    calls = []
+
+    class Engine:
+        def prepare(self, t, f, e):
+            calls.append("prepare")
+            class Curve:
+                def fit(self, *, mask, start):
+                    calls.append("cold" if start is None else "warm")
+                    return fitter.fit(t, f, e, start, mask=mask)
+            return Curve()
+
+    result = relock_host(fitter, fit0, refit_engine=Engine())
+    assert calls.count("prepare") == 1 and calls.count("cold") == 1 and calls.count("warm") >= 1
+    assert result.relocked == baseline.relocked
+    np.testing.assert_array_equal(result.mask, baseline.mask)
+    np.testing.assert_allclose(result.fit.model_flux, baseline.fit.model_flux)

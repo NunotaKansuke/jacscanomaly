@@ -12,7 +12,7 @@ def test_cpp_grid_extension_imports():
 
 
 def test_compiled_fspl_magnification_binding_is_available():
-    native = pytest.importorskip("jacscanomaly._vbm_cpp")
+    native = pytest.importorskip("singlelensfitter._vbm_cpp")
     from jacscanomaly.parallax_backend import default_espl_table_path
 
     table_path = default_espl_table_path()

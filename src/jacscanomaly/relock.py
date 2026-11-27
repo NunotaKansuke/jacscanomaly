@@ -6,10 +6,10 @@ tests that and, when it holds, returns the host fit::
 
     r = relock_host(finder.fitter, result.fit)
     if r.relocked:  # rescan around the host; an unmasked refit slides back
-        result = finder.run(time, flux, ferr, x0=r.fit.params, refit=False)
+        result = finder.scan_fit(r.fit)
 
-It uses only ``fitter.fit(..., mask=)``; the anomaly segment and the host
-test below are private to this module.
+A fitter with ``prepare`` shares one curve across cold and warm masked fits.
+The anomaly segment and host test are private to this module.
 
 Test, for a fit ``fit0``
 ------------------------
@@ -176,10 +176,8 @@ def _peak_unmasked(fit: SingleLensFitResult, mask: np.ndarray) -> bool:
     return not mask[near].any()
 
 
-def _minimise_j(fitter, fit, mask, window, penalty, n_iter):
+def _minimise_j(refit, fit, mask, window, penalty, n_iter):
     """Alternate the anomaly segment and the masked refit from ``(fit, mask)``."""
-    time = np.asarray(fit.time, dtype=float)
-    flux = np.asarray(fit.flux, dtype=float)
     ferr = np.asarray(fit.ferr, dtype=float)
     for _ in range(n_iter):
         new_mask = _segment_mask(fit, window, penalty)
@@ -187,7 +185,7 @@ def _minimise_j(fitter, fit, mask, window, penalty, n_iter):
             break
         mask = new_mask
         try:
-            fit = fitter.fit(time, flux, ferr, fitter.seed_from_fit(fit), mask=mask)
+            fit = refit(mask, fit)
         except ValueError:  # too few samples kept to refit: J is scored as is
             break
     z = np.asarray(fit.residual)[~mask] / ferr[~mask]
@@ -200,11 +198,12 @@ def relock_host(
     *,
     penalty: float = 2.0,
     n_iter: int = 4,
+    refit_engine=None,
 ) -> HostRelock:
     """Return the host-event fit when ``fit0`` sits on a short anomaly.
 
-    ``fitter`` is the single-lens fitter that produced ``fit0`` (any fitter
-    with ``fit(time, flux, ferr, p0=None, *, mask=None)``).
+    The selected fitter owns both automatic initialization and continuation.
+    An explicit matching ``refit_engine`` overrides it for all masked fits.
     """
     names = tuple(getattr(fit0, "param_names", ()) or ())
     if names and names[:3] != ("t0", "tE", "u0"):
@@ -217,15 +216,28 @@ def relock_host(
     if not core.any():
         return HostRelock(False, fit0, None, core, float("-inf"))
 
-    host0, mask0, j0 = _minimise_j(fitter, fit0, np.zeros_like(core),
+    if refit_engine is not None and not callable(getattr(refit_engine, "prepare", None)):
+        raise TypeError("refit_engine requires a fitter with prepare()")
+    engine = fitter if refit_engine is None else refit_engine
+    prepare = getattr(engine, "prepare", None)
+    curve = prepare(time, flux, ferr) if callable(prepare) else None
+
+    def refit(mask, previous=None):
+        if curve is not None:
+            return curve.fit(mask=mask, start=None if previous is None else previous.params)
+        if previous is None:
+            return engine.fit(time, flux, ferr, mask=mask)
+        return engine.fit(time, flux, ferr, engine.seed_from_fit(previous), mask=mask)
+
+    host0, mask0, j0 = _minimise_j(refit, fit0, np.zeros_like(core),
                                    Candidate(time.min(), time.max()), penalty, n_iter)
     t0 = float(np.asarray(host0.params)[0])
     # H0 slid off fit0's event: its t0 left fit0's core and moved more than
     # fit0's tE (fit0 itself may peak in a gap, outside its core's samples)
     t00, tE0 = (float(x) for x in np.asarray(fit0.params)[:2])
     left = (not time[core].min() <= t0 <= time[core].max()) and abs(t0 - t00) > abs(tE0)
-    rest = fitter.fit(time, flux, ferr, mask=core)
-    host, mask, j1 = _minimise_j(fitter, rest, core,
+    rest = refit(core)
+    host, mask, j1 = _minimise_j(refit, rest, core,
                                  Candidate(time[core].min(), time[core].max()), penalty, n_iter)
     # both starts reach the same anomaly mask: the same host, whatever the
     # rounding in j0 - j1

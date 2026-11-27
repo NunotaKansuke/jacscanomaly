@@ -475,6 +475,30 @@ class Finder:
         self._last_result = result
         return result
 
+    def scan_fit(self, fit, *, verbose=False, log=None) -> AnomalyResult:
+        """Scan a fitted flux model without changing its parameters or fluxes.
+
+        Use this for an externally constrained or robust single-lens fit.
+        ``run(refit=False)`` instead solves new least-squares source/blend
+        coefficients. Every observation supplied by ``fit`` is scanned with
+        its original error; a host-fitting mask is not a scan mask.
+        The model and residual must cover, and agree on, all those epochs.
+        Season splitting, template search, clustering and scoring use exactly
+        the same internal pipeline as :meth:`run`.
+        """
+        _, _, _, _, time, flux, ferr = self._to_arrays(
+            fit.time, fit.flux, fit.ferr, fit.params, data_kind="flux")
+        model=np.asarray(fit.model_flux,dtype=float)
+        residual=np.asarray(fit.residual,dtype=float)
+        if (model.shape!=time.shape or residual.shape!=time.shape or
+                not np.isfinite(model).all() or not np.isfinite(residual).all()):
+            raise ValueError("Fitted model and residual must be finite and cover all observations.")
+        if not np.allclose(residual,flux-model,rtol=1e-10,atol=1e-8):
+            raise ValueError("Fitted residual does not match flux minus model.")
+        result=self._scan(fit,time,flux,ferr,verbose=verbose,log=log)
+        self._last_result=result
+        return result
+
     def _scan(self, fit, time_np, flux_np, ferr_np, *, verbose=False, log=None) -> AnomalyResult:
         """Scan the residual of ``fit`` (its model is not evaluated again)."""
         time_j, ferr_j = jnp.asarray(time_np), jnp.asarray(ferr_np)
