@@ -326,6 +326,7 @@ def test_finder_builds_pspl_space_geometry_as_an_option():
     finder._ensure_fitter(2459000.0)
 
     assert isinstance(finder.fitter, PSPLParallaxFitter)
+    assert finder.fitter.parallax_prior_sigma == .3
     assert finder.fitter.geometry == "space"
 
 
@@ -391,11 +392,13 @@ def test_finder_supports_gulls_as_a_space_geometry_option():
     )
     finder._ensure_fitter(2459000.0)
     assert isinstance(finder.fitter, FSPLParallaxFitter)
+    assert finder.fitter.parallax_prior_sigma == .3
     assert finder.fitter.geometry == "space"
     assert finder.fitter.observer_convention == "gulls"
 
 
-def test_finder_fit_single_lens_supports_pspl_space_geometry_option():
+@pytest.mark.parametrize("sigma", [None, 0.3])
+def test_finder_fit_single_lens_supports_pspl_space_geometry_option(sigma):
     if not _has_roman_satellite():
         pytest.skip("Roman satellite sample file is not available.")
 
@@ -407,6 +410,7 @@ def test_finder_fit_single_lens_supports_pspl_space_geometry_option():
             ra_deg=267.623337808,
             dec_deg=-29.1164180355,
             tref=tref,
+            parallax_prior_sigma=sigma,
             satellite_ephemeris_path=str(ROMAN_SATELLITE1),
             parallax_time_scale="hjd",
             parallax_time_offset=2450000.0,
@@ -438,7 +442,13 @@ def test_finder_fit_single_lens_supports_pspl_space_geometry_option():
 
     assert fit.param_names == ("t0", "tE", "u0", "piEN", "piEE")
     assert np.isfinite(np.asarray(fit.params)).all()
-    assert float(fit.chi2) < 1.0e-8
+    np.testing.assert_allclose(fit.chi2, np.sum(((flux - fit.model_flux) / ferr)**2), atol=1e-8)
+    if sigma is None:
+        assert float(fit.chi2) < 1.0e-8
+        assert fit.prior_penalty == 0.
+    else:
+        np.testing.assert_allclose(fit.prior_penalty, np.sum((fit.params[-2:] / sigma)**2))
+        assert fit.objective < np.sum((params[-2:] / sigma)**2)
 
 
 def test_space_geometry_requires_satellite_path():

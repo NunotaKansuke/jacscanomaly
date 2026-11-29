@@ -3,7 +3,8 @@ from dataclasses import replace
 
 import numpy as np
 
-from singlelensfitter.host_fitting import FSPLParallaxFitter, PSPLParallaxFitter, NESTED_RHO
+from singlelensfitter.host_fitting import NESTED_RHO
+from .fitters import FSPLParallaxFitter, PSPLParallaxFitter
 from singlelensfitter.parallax_backend import (
     TimeSpec, Ephemeris, ParallaxDiagnostics, ParallaxEvaluator, _ParallaxFitter,
     _profile_fluxes, parse_vbm_satellite_table, load_vbm_satellite_ephemeris,
@@ -69,6 +70,7 @@ def parallax_fitter_from_config(config, *, finite_source: bool, geometry: str, t
         maxiter=int(getattr(config, "fitter_maxiter", 1000)),
         tol=float(getattr(config, "fitter_tol", 1.0e-6)),
         max_piE=float(config.max_piE),
+        parallax_prior_sigma=config.parallax_prior_sigma,
     )
 
 

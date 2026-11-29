@@ -116,6 +116,9 @@ class FinderConfig:
     max_piE: float = 1.0
     """Symmetric bound applied to fitted ``piEN`` and ``piEE`` when supported."""
 
+    parallax_prior_sigma: Optional[float] = 0.3
+    """Gaussian width per parallax component for screening. Set None for a data-only fit."""
+
     piE_prior_weight: float = 0.0
     """Weight for an optional parallax prior used by downstream diagnostics."""
 

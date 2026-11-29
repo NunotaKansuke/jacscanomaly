@@ -174,6 +174,9 @@ Settings
 ``parallax_geometry``, ``parallax_observer_convention``, ``max_piE``
    The parallax model: ``"annual"`` or ``"space"`` geometry, the ephemeris
    convention, and the largest ``piE`` allowed.
+``parallax_prior_sigma`` (0.3)
+   Gaussian prior width on each parallax component in automatic screening.
+   Set to ``None`` for a data-only fit. The reported chi-square uses photometry alone.
 ``parallax_time_offset`` (0)
    Added to ``time`` to get JD for the parallax ephemeris, e.g. 2450000 for
    HJD - 2450000.

@@ -202,6 +202,7 @@ class _Host:
 
     def __init__(self, fitter, time):
         self.time = time
+        self.parallax_prior_sigma = getattr(fitter, "parallax_prior_sigma", None)
         self.magnification = fitter.magnification_model(time)
         lo, hi, self._extra_scale = [-np.inf, 1e-3, -np.inf], [np.inf] * 3, []
         if isinstance(fitter, FSPLFitter):
@@ -261,7 +262,13 @@ def _lstsq(cols, flux, ferr, zero):
 
 def _fit_host(host, flux, ferr, p, atoms, coeff):
     p0 = host.clip(p)
-    r = least_squares(lambda q: _linear(host, flux, ferr, q, atoms, coeff)[1], p0,
+    def residual(q):
+        data = _linear(host, flux, ferr, q, atoms, coeff)[1]
+        if host.parallax_prior_sigma is None:
+            return data
+        return np.r_[data, q[-2:] / host.parallax_prior_sigma]
+
+    r = least_squares(residual, p0,
                       bounds=(host.lower, host.upper), x_scale=host.scale(p0))
     coef, z = _linear(host, flux, ferr, r.x, atoms, coeff)
     return r.x, coef, float(z @ z)
