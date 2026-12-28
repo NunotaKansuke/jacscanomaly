@@ -6,6 +6,11 @@ This project follows a loose interpretation of [Semantic Versioning](https://sem
 
 ---
 
+## [1.1.2] - 2026-12-28
+
+- Use SingOpt 0.4.0 or later for single-lens fits.
+- Keep the previous host fit when masking leaves the flux fit singular.
+
 ## [1.1.1] - 2026-11-27
 
 - Use SingleLensFitter for PSPL, FSPL, parallax and masked host fits.

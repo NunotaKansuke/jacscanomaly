@@ -1,12 +1,12 @@
-"""Host-search fitters backed by SingleLensFitter."""
-from singlelensfitter.host_fitting import (
+"""Host-search fitters backed by SingOpt."""
+from singopt.host_fitting import (
     FSPLFitter, FSPLParallaxFitter as _HostFSPLParallax,
     PSPLFitter, PSPLParallaxFitter as _HostPSPLParallax,
 )
-from singlelensfitter.fitters import _pspl_magnification, _solve_fs_fb_numpy
+from singopt.fitters import _pspl_magnification, _solve_fs_fb_numpy
 
-from singlelensfitter.auto_init import best_fit_over_seeds
-from singlelensfitter.parallax_backend import _ParallaxFitter
+from singopt.auto_init import best_fit_over_seeds
+from singopt.parallax_backend import _ParallaxFitter
 
 
 class _ScreeningParallax:

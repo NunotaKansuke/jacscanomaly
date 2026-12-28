@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jacscanomaly"
-version = "1.1.1"
+version = "1.1.2"
 description = "JAX-based scan anomaly detection for time-series residuals"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [{ name = "Kansuke Nunota" }]
 dependencies = [
-  "SingleLensFitter @ git+https://github.com/NunotaKansuke/SingleLensFitter.git@4f12593d45990c5fe6e9de65851f2be6d8fa4d27",
+  "singopt>=0.4.0",
   "numpy",
   "jax",
   "scipy",

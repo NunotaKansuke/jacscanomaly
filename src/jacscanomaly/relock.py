@@ -56,6 +56,8 @@ from typing import Optional
 
 import numpy as np
 
+from singopt.fitters import SingularFluxError
+
 from .candidate import Candidate
 from .singlelens_fit import SingleLensFitResult
 
@@ -186,7 +188,8 @@ def _minimise_j(refit, fit, mask, window, penalty, n_iter):
         mask = new_mask
         try:
             fit = refit(mask, fit)
-        except ValueError:  # too few samples kept to refit: J is scored as is
+        except (ValueError, SingularFluxError):
+            # Too few points or no measurable peak left. Score the previous fit.
             break
     z = np.asarray(fit.residual)[~mask] / ferr[~mask]
     return fit, mask, float(np.sum(z**2)) + penalty * int(np.count_nonzero(mask))

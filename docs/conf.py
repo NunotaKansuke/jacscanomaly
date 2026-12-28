@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "src"))
 project = "jacscanomaly"
 author = "Kansuke Nunota"
 
-release = "1.1.1"
+release = "1.1.2"
 version = release
 
 extensions = [

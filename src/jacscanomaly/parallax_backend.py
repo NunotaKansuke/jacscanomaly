@@ -3,9 +3,9 @@ from dataclasses import replace
 
 import numpy as np
 
-from singlelensfitter.host_fitting import NESTED_RHO
+from singopt.host_fitting import NESTED_RHO
 from .fitters import FSPLParallaxFitter, PSPLParallaxFitter
-from singlelensfitter.parallax_backend import (
+from singopt.parallax_backend import (
     TimeSpec, Ephemeris, ParallaxDiagnostics, ParallaxEvaluator, _ParallaxFitter,
     _profile_fluxes, parse_vbm_satellite_table, load_vbm_satellite_ephemeris,
     load_cartesian_ephemeris, default_earth_ephemeris, default_espl_table_path,
