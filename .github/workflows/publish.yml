@@ -74,7 +74,7 @@ jobs:
         run: |
           for wheel in wheelhouse/*.whl; do
             unzip -p "$wheel" 'jacscanomaly/_cpp_grid*.so' > "$RUNNER_TEMP/grid.so"
-            lipo -verify_arch arm64 x86_64 "$RUNNER_TEMP/grid.so"
+            lipo "$RUNNER_TEMP/grid.so" -verify_arch arm64 x86_64
           done
 
       - name: Upload wheels
